@@ -1,0 +1,60 @@
+syntax = "proto3";
+package groupchat;
+
+// === Connection ===
+message ConnectRequest {
+  string clientName = 1;
+}
+
+message ConnectResponse {
+  string clientName = 1;
+  string greeting = 2;
+  repeated string messages = 3;
+}
+
+// === Disconnect ===
+message DisconnectRequest {
+  string clientName = 1;
+}
+
+message DisconnectResponse {
+  bool ok = 1;
+  string farewell = 2;
+}
+
+// === Send Message ===
+message SendMessageRequest {
+  string clientName = 1;
+  string message = 2;
+}
+
+message SendMessageResponse {
+  bool ok = 1;
+}
+
+// === Get History ===
+message GetHistoryRequest {
+  string clientName = 1;
+}
+
+message GetHistoryResponse {
+  bytes historyFile = 1; // The chat history file in .txt or .pdf format
+}
+
+service ChatService {
+    // The client tries to connect with the server, if possible, returns a greeting and a list of messages.
+    // Bidirectional stream for client presence and real-time message receiving.
+    rpc connect(stream ConnectRequest) returns (stream ConnectResponse);
+
+    // The client sends a request to leave the chat group, if successful, the server provides a confirmation and a farewell message.
+    // Unary
+    rpc disconnect(DisconnectRequest) returns (DisconnectResponse);
+
+    // The client sends a message, if successful, the server confirms the message delivery.
+    rpc sendMessage(SendMessageRequest) returns (SendMessageResponse);
+
+    // The client requests the chat history, if successful, the server provides the history of messages in a .txt or .pdf.
+    rpc getHistory(GetHistoryRequest) returns (GetHistoryResponse);
+
+}
+
